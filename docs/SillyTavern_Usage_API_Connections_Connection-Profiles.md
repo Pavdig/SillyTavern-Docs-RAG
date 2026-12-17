@@ -29,6 +29,7 @@ Connection Profiles store the following selections.
 ### Chat Completion APIs
 
 * [Prompt Post-Processing](SillyTavern_Usage_API_Connections_openai.md)
+* [Additional Parameters](SillyTavern_Usage_API_Connections_openai.md) (can be explicitly empty)
 * Proxy preset
 
 ## Managing Connection Profiles
