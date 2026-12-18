@@ -8,7 +8,7 @@
 
 SillyTavern (or ST for short) is a locally installed user interface that allows you to interact with text generation LLMs, image generation engines, and TTS voice models. Our goal is to empower users with as much utility and control over their LLM prompts as possible, embracing the steep learning curve as part of the fun.
 
-SillyTavern is a passion project brought to you by a dedicated community of LLM enthusiasts and will always be free and open-sourced. Beginning in February 2023 as a fork of TavernAI 1.2.8, SillyTavern now has over 300 contributors and 3 years of independent development under its belt, and continues to serve as a leading software for savvy AI hobbyists.
+SillyTavern is a passion project brought to you by a dedicated community of LLM enthusiasts and will always be free and open-source. Beginning in February 2023 as a fork of TavernAI 1.2.8, SillyTavern now has over 300 contributors and 3 years of independent development under its belt, and continues to serve as a leading software for savvy AI hobbyists.
 
 ## Installation Requirements
 
@@ -1992,6 +1992,24 @@ Most Text Completion models have a recommended "Instruct Template" (usually ment
 - No enforced moderation, unless required by the LLM vendor
 - Website (https://openrouter.ai), Setup Instructions
 
+### Featherless
+
+- Serverless inference for thousands of open-weight models from Hugging Face, including roleplay and creative-writing finetunes
+- Flat-rate Chat subscription with unlimited requests, or pay-as-you-go credits
+- Does not log prompts or completions
+- Built into SillyTavern as a Text Completion source, with a model browser
+- Chat plans have a concurrency limit (https://featherless.ai/docs/concurrency-limits). Extensions that make their own requests while you chat count toward it too
+- Website (https://featherless.ai/), Models (https://featherless.ai/models), Plans (https://featherless.ai/docs/plans)
+
+**How to connect:**
+
+1. Create an API key in your Featherless account settings (https://featherless.ai/account/api-keys).
+2. Select the 'Text Completion' API and 'Featherless' as the API type.
+3. Paste the key and click "Connect".
+4. Pick a model under 'Featherless Model Selection'. You can search, sort, and filter by Top / New and by model class.
+
+*Featherless also works with Chat Completion. Use the Custom (OpenAI-compatible) source with the endpoint `https://api.featherless.ai/v1`.*
+
 ### DeepSeek
 
 - Provides access to the latest versions of very popular DeepSeek V3 (`deepseek-chat`) and DeepSeek R1 (`deepseek-reasoner`) models
@@ -2506,6 +2524,7 @@ Examples of compatible backends include:
 * LM Studio (https://lmstudio.ai/)
 * LiteLLM (https://www.litellm.ai/)
 * LocalAI (https://localai.io/)
+* Rapid-MLX (https://github.com/raullenchai/Rapid-MLX) (Apple Silicon)
 
 ### Connecting
 
@@ -5030,6 +5049,8 @@ These are automatically converted to their macro equivalents during processing.
 | `{{decvar::name}}` | Decrement local variable by 1 and return new value |
 | `{{hasvar::name}}` | Check if a local variable exists (returns "true" or "false") |
 | `{{deletevar::name}}` | Delete a local variable |
+| `{{getvarkey::name::key}}` | Gets a value at a specific key or index in a local object or array variable. |
+| `{{setvarkey::name::key::value}}` | Sets a value at a specific key or index in a local object or array. If the variable does not exist, it will be created based on the type of the key. |
 | `{{getglobalvar::name}}` | Get global variable value |
 | `{{setglobalvar::name::value}}` | Set global variable |
 | `{{addglobalvar::name::value}}` | Add value to global variable (numeric or string append) |
@@ -5037,6 +5058,8 @@ These are automatically converted to their macro equivalents during processing.
 | `{{decglobalvar::name}}` | Decrement global variable by 1 and return new value |
 | `{{hasglobalvar::name}}` | Check if a global variable exists (returns "true" or "false") |
 | `{{deleteglobalvar::name}}` | Delete a global variable |
+| `{{getglobalvarkey::name::key}}` | Gets a value at a specific key or index in a global object or array variable. |
+| `{{setglobalvarkey::name::key::value}}` | Sets a value at a specific key or index in a global object or array. If the variable does not exist, it will be created based on the type of the key. |
 
 ### Randomization
 
@@ -6882,8 +6905,8 @@ int_{-oo}^{oo} e^{-x^2} dx = sqrt{pi}
 
 The legacy `$` and `$$` wrapper syntax is no longer supported. Please use the following regex scripts to polyfill the old syntax:
 
-* $$ - LaTeX (https://github.com/SillyTavern/Extension-LaTeX/raw/refs/heads/main/assets/$$_-_latex.json)
-* $ - AsciiMath (https://github.com/SillyTavern/Extension-LaTeX/raw/refs/heads/main/assets/$_-_asciimath.json)
+* $$ - LaTeX (https://github.com/SillyTavern/Extension-LaTeX/blob/refs/heads/main/assets/$$_-_legacy_latex.json)
+* $ - AsciiMath (https://github.com/SillyTavern/Extension-LaTeX/blob/refs/heads/main/assets/$_-_legacy_asciimath.json)
 
 # SECTION: SillyTavern_Usage_User_Settings_Visual-Novel
 
@@ -6895,13 +6918,13 @@ Visual Novel Mode is a special screen layout in SillyTavern that allows you to c
 
 ### Enabling Visual Novel Mode
 
-Visual Novel Mode comes built in with SillyTavern and can be toggled by going to *User Settings* (User Settings Icon) and checking **Visual Novel Mode** below *No Text Shadows*.
+Visual Novel Mode comes built in with SillyTavern and can be toggled by going to _User Settings_ (User Settings Icon) and checking **Visual Novel Mode**.
 
 ### Disabling Visual Novel Mode
 
 Disabling Visual Novel Mode is the same steps as enabling it. Untoggle Visual Novel Mode and you should be back to the normal chat screen itself.
 
-**Warning Regarding VN Mode with VN Extensions:** Some extensions (like the Prome VN Extension) will toggle 'Visual Novel Mode' on if you use their own respective VN modes. Enabling/Disabling VN Mode from the *User Settings* menu will also affect these extensions as well.
+**Danger Regarding Visual Novel Mode with VN Extensions:** Extensions like the Prome VN Extension will not work with ST's Visual Novel Mode enabled and/or use a completely separate VN mode made by the developer. Refer to the extension author's instructions as to whether you need to disable ST's Visual Novel Mode or not.
 
 ## The Visual Novel UI
 
@@ -6909,9 +6932,9 @@ In Visual Novel Mode, the UI is altered slightly in order to accommodate charact
 
 ### VN Mode with MovingUI
 
-**Info:** To toggle MovingUI, go to *User Settings* and check on **MovingUI**. Do note that this feature **only** works on Desktops.
+**Info:** To toggle MovingUI, go to _User Settings_ and check on **MovingUI**. Do note that this feature **only** works on Desktops.
 
-If **MovingUI** is enabled in *User Settings*, the sprites (or character card image) can be moved around if you wish to move them around or place them in a more specific area on the screen.
+If **MovingUI** is enabled in _User Settings_, the sprites (or character card image) can be moved around if you wish to move them around or place them in a more specific area on the screen.
 
 **Warning Regarding Sprite Sizes:** If the size of your character sprites is relatively big it will be a challenge to try to move certain sprites around with MovingUI as the button to drag sprites around might be covered underneath an existing sprite. You will probably have to move them around a bit more than normal, especially if there is more characters on the screen for better placement.
 
@@ -6919,29 +6942,43 @@ If **MovingUI** is enabled in *User Settings*, the sprites (or character card im
 
 Obtaining character sprites can be done by browsing the internet for existing sprites, for say, an existing character from a Visual Novel or a game that uses a Visual Novel feature such as DDLC or CounterSide. If the character you desire sprites from does not come with sprites already, you have several options remaining.
 
-1. Search the character post for any sprite ZIP package or link to a sprite pack.
+1. Search the character post for any sprite ZIP package or link to a sprite pack or Google for one.
 
 **Info:** Some bot creators may release their bots with a sprite pack (either within the same post or in a sprites channel). Search those posts if someone hasn't made sprites of the character you want already.
-2. Create your own using LoRAs and Stable Diffusion.
+2. Ask Gemini/ChatGPT or have an AI image generation site generate a sprite set for you.
 
-**Warning:** Generating sprites from scratch is time-consuming (especially if no LoRAs exist for your character and/or for the Stable Diffusion model you want to use) and will require decent hardware in order to generate them, more so if you plan on making 28 sprite expressions than 6 and if you are using SDXL and/or upscaling sprites to a higher resolution.
-3. Use the character card image. It might not be like a sprite, but at least you have something to look at on-screen. However, multiple character cards cannot be used in VN mode.
+**Warning:** For a six expression set this should be fine but making twenty-eight may take you a while on a free plan if you don't mind getting some generations and Photoshopping different generations together to make new expressions. It is suggested to get a paid plan for this.
+3. Create your own using Stable Diffusion and Local AI image generation.
 
-**Character Card Images with the Prome Visual Novel Extension:** With the Prome Visual Novel Extension 1.0.6+, there is a feature called `Emulate Character Card as Sprite` that allows you to have a group chat with both sprite and non-sprite characters by using their character card as a sprite in chat.
+**Warning:** Generating sprites from scratch is time-consuming (especially if your character is niche or has complexities) and will require decent hardware in order to generate them (depending on the image gen hardware), more so if you plan on making 28 sprite expressions than 6.
+4. Use the character card image. It might not be like a sprite, but at least you have something to look at on-screen. However, multiple character cards cannot be used in VN mode.
+
+**Character Card Images with the Prome Visual Novel Extension:** With the Prome Visual Novel Extension, there is a feature called `Emulate Character Card as Sprite` under _Sprite Emulation Settings_ that allows you to have a group chat with both sprite and non-sprite characters by using their character card as a sprite in chat.
 
 ## VN Extensions
 
 ### Prome Visual Novel Extension
 
-The Prome Visual Novel Extension is an endorsed third-party extension from Bronya Rand and Prometheus that enhances the visual novel experience in SillyTavern even further with features such as Letterbox Mode which makes the visual novel UI more "cinematic", Focus Mode with Darken Character Sprites, Traditional VN Mode where only the last message in chat appears in chat and more planned to come!
+**Warning Regarding Character Expressions:** Prome requires you to disable the built-in Character Expressions extension and have Visual Novel Mode turned off. Forgetting to disable such may cause duplication of sprites and/or conflicting classifications between ST and Prome.
 
-|                              Letterbox Mode                              |                          Traditional VN Mode                           |
-|:------------------------------------------------------------------------:|:----------------------------------------------------------------------:|
+The Prome Visual Novel Extension is an endorsed third-party extension from Bronya Rand and Prometheus that enhances the visual novel experience in SillyTavern with its own "Prome Stage" visual novel mode. Features as of Version 2.0.0 include:
+
+- Built-in character / persona expression classifier supporting LLMs via your current LLM connection, **another LLM connection** or WebLLM or the local ST expression classifier (similar to the built-in Character Expressions extension).
+- A Sprite Gallery to manage character sprites **and your own persona sprites**.
+- User Sprites
+- Letterbox Mode
+- Traditional VN Mode
+- World Tinting / Character Tinting (change the colors of the background or character in the scene)
+
+and much much more!
+
+|                        World Tinting                         |                         User Sprites                         |
+| :----------------------------------------------------------: | :----------------------------------------------------------: |
 
 |                 Hide Sheld (Message Box)                  |                      Focus Mode (w/ Darken Sprites)                      |
-|:---------------------------------------------------------:|:------------------------------------------------------------------------:|
+| :-------------------------------------------------------: | :----------------------------------------------------------------------: |
 
-To install the Prome Visual Novel Extension, you can either install by going to `Download Extensions & Assets` and finding *Prome Visual Novel Extension*, or follow the installation instructions on the Prome Visual Novel Extension (https://github.com/Bronya-Rand/Prome-VN-Extension?tab=readme-ov-file#installation-and-usage) Github page. Adjusting Prome's settings can be found either in *Extensions* -> **Prome (Visual Novel Extension)** or via the 🪄 (Wand) menu.
+To install the Prome Visual Novel Extension, you can either install by going to `Download Extensions & Assets` and finding _Prome Visual Novel Extension_, or follow the installation instructions on the Prome Visual Novel Extension (https://github.com/Bronya-Rand/Prome-VN-Extension?tab=readme-ov-file#installation-and-usage) Github page. Adjusting Prome's settings can be found in _Extensions_ -> **Prome (Visual Novel Extension)**.
 
 # SECTION: SillyTavern_Usage_welcome-assistants
 
@@ -7743,7 +7780,7 @@ Enabling a CORS proxy without proper security measures (e.g., IP, host, and priv
 
 | Setting | Description | Default | Permitted Values |
 |---------|-------------|---------|------------------|
-| `performance.lazyLoadCharacters` | Lazy-load character data | `true` | `true`, `false` |
+| `performance.lazyLoadCharacters` | Lazy-load character data | `false` | `true`, `false` |
 | `performance.useDiskCache` | Enable disk caching for character cards | `true` | `true`, `false` |
 | `performance.memoryCacheCapacity` | Maximum memory cache capacity | `100mb` | Human-readable size (e.g., `100mb`, `1gb`) |
 | `performance.requestCompression.enabled` | Enable gzip compression for client requests with large payloads (e.g. settings or chat saves) | `false` | `true`, `false` |
@@ -9587,6 +9624,8 @@ Still doesn't work? Send us your browser debug console logs (press F12).
 
 # Character Expressions
 
+**Danger Regarding the Prome Visual Novel Extension:** If you are using the Prome Visual Novel Extension (2.0.0+), you must disable this extension (as well as Visual Novel Mode) and use its own Character Expression system (labelled as "Expression Classifier"). Leaving this enabled will cause duplicate sprites and conflicting expression classifications. Either use Prome or disable it if you want to use this extension.
+
 ## What is it?
 
 Expression images are images (aka 'sprites') of your AI character which are shown next to (or behind) the chat window.
@@ -9596,7 +9635,7 @@ Expression images can automatically change based on a classification, adjusting 
 ## Adding Character Expression Images
 
 1. Open the Extensions Panel and expand the 'Character Expressions' section. If you have the character chat open, you will see a grid of image placeholders.
-
+   
 2. Click the 'Upload image' button at the top left of each image in the grid, and select the image you want to apply to that emotion. This will save the image with the correct filename inside the `/data/<user-handle>/characters/(character_name_here)/` folder.
 3. Repeat this for all expressions you want to assign an image to.
 
@@ -9641,8 +9680,8 @@ To use the 6-option classification model, change the value of `extensions.models
 
 Main LLM source allows to choose how the classification prompt will be built:
 
-* **Limited Context**: Only the last message and a system instruction prompt are sent.
-* **Full Context**: The entire chat history, including the character card are sent.
+- **Limited Context**: Only the last message and a system instruction prompt are sent.
+- **Full Context**: The entire chat history, including the character card are sent.
 
 ### Setup Instructions (WebLLM)
 
