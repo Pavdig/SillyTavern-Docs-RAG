@@ -18,6 +18,7 @@ Connection Profiles store the following selections.
 * [Start Reply With](SillyTavern_Usage_Prompts_advancedformatting.md) (can be explicitly empty)
 * [Custom Stopping Strings](SillyTavern_Usage_Prompts_advancedformatting.md) (can be explicitly empty)
 * [Reasoning Formatting](SillyTavern_Usage_Prompts_reasoning.md)
+* [Regex preset](SillyTavern_extensions_Regex.md)
 
 ### Text Completion APIs
 
@@ -31,6 +32,9 @@ Connection Profiles store the following selections.
 * [Prompt Post-Processing](SillyTavern_Usage_API_Connections_openai.md)
 * [Additional Parameters](SillyTavern_Usage_API_Connections_openai.md) (can be explicitly empty)
 * Proxy preset
+* OpenRouter providers (OpenRouter only)
+
+For the Custom (OpenAI-compatible) source, new profiles save the endpoint, model, key, Prompt Post-Processing and Additional Parameters together. They appear as one **Custom connection** entry in the profile details and in the list of included settings. This also covers [providers added by extensions](SillyTavern_Usage_API_Connections_openai.md).
 
 ## Managing Connection Profiles
 
@@ -40,6 +44,7 @@ Connection Profiles store the following selections.
 * To view the detailed information about a chosen profile, click on the "Information" button. Click again to hide the details.
 * Connection Profile settings are saved into `settings.json` without altering the associated profile save file until you press the "Update" button. This means that if you setup a profile, but then switch to a different one without updating, you will lose all of your previous changes.
 * To restore the changed selections from a saved profile, click the "Reload" button.
+* If a setting of a profile can't be applied, an error is shown and the previous connection is restored.
 * To delete a profile, click the "Delete" button and confirm the deletion. **This action is irreversible.**
 
 ## Slash Commands

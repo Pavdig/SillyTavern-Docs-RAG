@@ -4,6 +4,12 @@ SillyTavern's default package only provides a barebones platform that can be ext
 
 **Callout:**
 
+**[Working with AI Agents](SillyTavern_For_Contributors_Agents_index.md)**
+
+Use coding agents for scripts, World Info, extensions and contributions, and keep your data safe while you do.
+
+**Callout:**
+
 **[STscript](SillyTavern_For_Contributors_st-script.md)**
 
 STscript is a powerful scripting language based on batched chat commands that can be approached without any prior coding knowledge.

@@ -1540,6 +1540,7 @@ Connection Profiles store the following selections.
 * Start Reply With (can be explicitly empty)
 * Custom Stopping Strings (can be explicitly empty)
 * Reasoning Formatting
+* Regex preset
 
 ### Text Completion APIs
 
@@ -1553,6 +1554,9 @@ Connection Profiles store the following selections.
 * Prompt Post-Processing
 * Additional Parameters (can be explicitly empty)
 * Proxy preset
+* OpenRouter providers (OpenRouter only)
+
+For the Custom (OpenAI-compatible) source, new profiles save the endpoint, model, key, Prompt Post-Processing and Additional Parameters together. They appear as one **Custom connection** entry in the profile details and in the list of included settings. This also covers providers added by extensions.
 
 ## Managing Connection Profiles
 
@@ -1562,6 +1566,7 @@ Connection Profiles store the following selections.
 * To view the detailed information about a chosen profile, click on the "Information" button. Click again to hide the details.
 * Connection Profile settings are saved into `settings.json` without altering the associated profile save file until you press the "Update" button. This means that if you setup a profile, but then switch to a different one without updating, you will lose all of your previous changes.
 * To restore the changed selections from a saved profile, click the "Reload" button.
+* If a setting of a profile can't be applied, an error is shown and the previous connection is restored.
 * To delete a profile, click the "Delete" button and confirm the deletion. **This action is irreversible.**
 
 ## Slash Commands
@@ -1846,6 +1851,16 @@ To help reduce this problem, SillyTavern has built in the following feature:
 This means you may have to wait a long time for a reply.
 To reduce wait times, follow the tips down below.
 
+## Sampler Settings
+
+Since SillyTavern 1.20.0, these settings are also available for AI Horde in the **<i class="fa-solid fa-sliders"></i> AI Response Configuration** panel:
+
+- **Smoothing Factor** - see Smoothing Factor. Set to 0 to disable.
+- **Dynamic Temp. Range** and **Dynamic Temp. Exponent** - see Dynamic Temperature. Unlike other backends, the range is a single value. Set it to 0 to disable.
+- **Singleline** - removes everything after the first line of the response.
+
+The panel shows the same settings for KoboldAI Classic, but only **Singleline** has an effect there.
+
 ## Tips
 
 - Register an account on the Horde website (https://aihorde.net/register) then add your Horde key into the SillyTavern Horde API Key box.
@@ -1967,14 +1982,14 @@ Most Text Completion models have a recommended "Instruct Template" (usually ment
 - Easy to set up and acquire an API key
 - Requires prepayment for credits and charges per prompt
 - Very logical. Creative style can be repetitive and predictable
-- Most of the newer models (gpt-4-turbo, gpt-4o) support multimodality
+- Most of the newer models (such as GPT-6.1 and GPT-6) support multimodality
 - Website (https://platform.openai.com/), Setup Instructions
 
 ### Claude (by Anthropic)
 
 - Recommended for users who want their AI chats to have a creative, unique writing style
 - Requires prepayment for credits and charges per prompt
-- The newest models (Claude 3) support multimodality
+- All current models support multimodality
 - Requires a specific prompting style and utilization of prefills (https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/prefill-claudes-response) for reply steering
 - Website (https://console.anthropic.com/), Setup Instructions
 
@@ -2020,7 +2035,8 @@ Most Text Completion models have a recommended "Instruct Template" (usually ment
 
 ### DeepSeek
 
-- Provides access to the latest versions of very popular DeepSeek V3 (`deepseek-chat`) and DeepSeek R1 (`deepseek-reasoner`) models
+- Provides access to the latest DeepSeek models (`deepseek-flash` and `deepseek-v4-pro`)
+- `deepseek-flash` can see images if "Send inline media" is enabled
 - Requires a payment for credits ($2 minimum), but the models are fairly cheap for their quality
 - No moderation on the API, but the models may refuse certain prompts
 - Website (https://platform.deepseek.com/), Setup Instructions
@@ -2081,6 +2097,11 @@ Most Text Completion models have a recommended "Instruct Template" (usually ment
 - Unified API for 300+ models including Claude, GPT-4o, Gemini, LLaMA 3, Mistral and others
 - Has a free tier with rate limits, subscription plans, and pay-as-you-go options
 - Website (https://aimlapi.com), Docs (https://docs.aimlapi.com), Models (https://aimlapi.com/models)
+
+### Other supported services
+
+* Chat Completion: Azure OpenAI, Chutes, Cloudflare Workers AI, CometAPI, Fireworks AI, Groq, MiniMax, Moonshot AI, NanoGPT, SiliconFlow, xAI (Grok) and Z.AI (GLM)
+* Text Completion: HuggingFace Inference Endpoints, InfermaticAI and TogetherAI
 
 # SECTION: SillyTavern_Usage_API_Connections_koboldcpp
 
@@ -2432,12 +2453,14 @@ To more thoroughly fix the problem, go back through the context, especially rece
 
 ### OpenAI
 
-Use OpenAI's developer platform to access various OpenAI models, including gpt-4o, gpt-4.1, o3, etc.
+Use OpenAI's developer platform to access various OpenAI models, such as GPT-6.1 and GPT-6.
 
 **How to get an API key:**
 
 1. Go to OpenAI (https://platform.openai.com/) and sign in.
 2. Use "View API keys (https://platform.openai.com/account/api-keys)" option to create a new API key.
+
+**Output token limit parameter** sets which request field carries the response length: `max_tokens` or `max_completion_tokens`. "Auto" picks it by model and is right in most cases. Change it only if your endpoint rejects the field.
 
 ### Claude
 
@@ -2460,7 +2483,7 @@ Mistral AI is a team developing both open and proprietary models with high scien
 
 ### DeepSeek
 
-DeepSeek Platform provides access to the latest DeepSeek models through an API. They offer a range of models, including DeepSeek V3 and DeepSeek R1.
+DeepSeek Platform provides access to the latest DeepSeek models through an API, such as `deepseek-flash` and `deepseek-v4-pro`. If you had an older model selected (`deepseek-chat`, `deepseek-reasoner`, `deepseek-coder` or `deepseek-v4-flash`), SillyTavern switches it to `deepseek-flash`.
 
 **How to get an API key:**
 
@@ -2555,6 +2578,30 @@ Click "Test Message" to verify connectivity by sending a simple prompt to the mo
 
 **Info Documenting an external provider?:** Provider developers should read Integrating an External Provider for the provider-owned setup-guide template and the UI extension, server plugin, and official-integration routes.
 
+### Providers Added by Extensions
+
+Since SillyTavern 1.20.0, extensions can add named providers. They are listed in the 'Chat Completion Source' dropdown, in the **Custom Providers** group. The endpoint and other connection details are already filled in.
+
+1. Select the provider in the 'Chat Completion Source' dropdown.
+2. If the provider needs a key, pick one of your saved keys or enter a new one.
+3. Click "Connect" and select a model.
+
+If the provider has no model list to load, the status says "Not checked; use Test Message". Click "Test Message" to verify the connection.
+
+Turn on **Advanced: show endpoint and connection details** to see or change the connection:
+
+* **Reset provider defaults** - restores the provider's own connection settings. Your saved keys are kept.
+* **Use these settings manually** - turns the connection into a normal Custom connection that no longer belongs to the provider.
+* **Forget saved setup** - removes the saved settings of another provider that you used before.
+
+If you remove the extension, the provider you are using is shown as "extension unavailable". Its saved connection settings still work, but anything the extension did on its own stops.
+
+### Choosing a Key for the Connection
+
+A dropdown with your saved keys is shown for providers added by extensions, and for Custom connections loaded from a Connection Profile. The key selected there is the one that is used, even if another key is active in the key manager.
+
+The selected key belongs to the endpoint. If you change the endpoint URL, select the key again. For an endpoint that starts with `http://`, SillyTavern asks for confirmation first.
+
 ## Prompt Post-Processing
 
 **Warning:** **Note:** Tool Calling is not supported when Post-Processing option with "no tools" is used!
@@ -2598,7 +2645,7 @@ The dialog has three text fields. Each one takes YAML (https://yaml.org/).
 * Objects are **merged**: you only write the fields you want to change, the rest of the object stays as it is. Lists and plain values are replaced as a whole.
 * To remove a field inside an object, write a **dotted path**.
 * Macros are replaced before the values are sent.
-* Text that is not valid YAML is ignored.
+* Text that is not valid YAML is ignored. Custom connections that show a key dropdown report an error instead.
 
 Add a field and change one nested field (Google AI Studio):
 
@@ -2631,7 +2678,7 @@ anthropic-beta: name-of-the-beta
 
 ### Headers
 
-A header that carries your API key or belongs to the connection itself, such as `Authorization`, `x-api-key` or `Cookie`, is ignored on the built-in sources. SillyTavern sets these from the stored key. The Custom source accepts any header.
+A header that carries your API key or belongs to the connection itself, such as `Authorization`, `x-api-key` or `Cookie`, is ignored on the built-in sources. SillyTavern sets these from the stored key. The Custom source accepts any header, with one exception: for providers added by extensions, and for connections where you picked an option in the key dropdown, a header that carries a key is rejected with an error. Use the dropdown instead.
 
 ### Where they are saved
 
@@ -2685,6 +2732,10 @@ From top to bottom (see image above):
 3. Click "Authorize" to get a key using the OAuth flow. Alternatively, generate an API key here (https://openrouter.ai/keys) and paste it into the box.
 4. Click "Connect" and select a model.
 5. (Optional) Use the "Test Message" button to verify your connection.
+
+## Slash Command
+
+`/openrouter-providers` gets or sets the selected providers for Chat Completion as a JSON array, e.g. `/openrouter-providers ["DeepInfra"]`. `[]` clears the selection.
 
 # SECTION: SillyTavern_Usage_API_Connections_self-hosted
 
@@ -3252,9 +3303,10 @@ These sources are free and unlimited and use your CPU/GPU to calculate embedding
 1. Local (Transformers) - runs on a Node server. SillyTavern will automatically download a compatible model in ONNX format from HuggingFace. Default model: jina-embeddings-v2-base-en (https://huggingface.co/Cohee/jina-embeddings-v2-base-en).
 2. WebLLM - requires an extension to be installed and a web browser that supports WebGPU (https://caniuse.com/webgpu). Runs directly in your browser, can use hardware acceleration. Automatically downloads supported models from HuggingFace. Install the extension from here: <https://github.com/SillyTavern/Extension-WebLLM>.
 3. Ollama - get it from <https://ollama.com/>. Set the API URL in the API connection menu (under Text Completion, default: `http://localhost:11434`). Must download a compatible model first, then set its name in the extension settings. Example model: mxbai-embed-large (https://ollama.com/library/mxbai-embed-large). Optionally, check an option to keep the model loaded in memory.
-4. llama.cpp server - get it from ggerganov/llama.cpp (https://github.com/ggerganov/llama.cpp) and run the server executable with `--embedding` flag. Load compatible GGUF embedding models from HuggingFace, for example, nomic-ai/nomic-embed-text-v1.5-GGUF (https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF).
+4. llama.cpp server - get it from ggerganov/llama.cpp (https://github.com/ggerganov/llama.cpp) and run the server executable with `--embedding` flag. Load compatible GGUF embedding models from HuggingFace, for example, nomic-ai/nomic-embed-text-v1.5-GGUF (https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF). If the server runs in router mode (one server, several models), enter the model ID in the "Vectorization Model" field. Otherwise, leave it empty.
 5. vLLM - get it from vllm-project/vllm (https://github.com/vllm-project/vllm). Set the API URL and API key in the API connection menu first.
-6. Extras (deprecated) - runs under the Extras API (https://github.com/SillyTavern/SillyTavern-extras) using the SentenceTransformers loader. Default model: all-mpnet-base-v2 (https://huggingface.co/sentence-transformers/all-mpnet-base-v2). This source is not maintained and will be eventually removed in the future.
+6. KoboldCpp - get it from LostRuins/koboldcpp (https://github.com/LostRuins/koboldcpp) and load an embedding model. Set the API URL in the API connection menu first.
+7. Extras (deprecated) - runs under the Extras API (https://github.com/SillyTavern/SillyTavern-extras) using the SentenceTransformers loader. Default model: all-mpnet-base-v2 (https://huggingface.co/sentence-transformers/all-mpnet-base-v2). This source is not maintained and will be eventually removed in the future.
 
 ### API sources
 
@@ -3310,7 +3362,13 @@ The following rules apply:
 - Chunk overlap (%) - sets the percentage of a chunk size that will be shared between adjacent chunks. This allows for a smoother transition between the chunks, but may also introduce some redundancy.
 - Retrieve chunks - sets the maximum amount of the file chunks to be retrieved. This allowance is shared between all files.
 - Injection Template - defines how the retrieved information will be inserted into the prompt. You can use a special \{\{text\}\} macro to specify the position of the retrieved text, as well as any other macros.
-- Injection Position - sets where to insert the prompt injection. The same rules as for Author's Note and World Info apply.
+- Injection Position - sets where to insert the prompt injection. The same rules as for Author's Note and World Info apply. Select "None" to not insert it automatically, for example if you use the slash command below.
+
+The `/vector-files-prompt` slash command returns the text that the Data Bank files would add to the prompt, already formatted with the Injection Template. Use `source=global`, `source=character`, or `source=chat` to limit it to one scope. "Enabled for files" must be turned on.
+
+```stscript
+/vector-files-prompt source=chat | /echo
+```
 
 ### Shared settings
 
@@ -5088,6 +5146,9 @@ These are automatically converted to their macro equivalents during processing.
 | `{{isMobile}}` | "true" if running in mobile environment, "false" otherwise |
 | `{{lastGenerationType}}` | Type of last queued generation request (e.g., "normal", "impersonate", "regenerate", "quiet", "swipe", "continue") |
 | `{{hasExtension::name}}` | Check if an extension is active (returns "true" or "false"). Matches by extension name, case-insensitive |
+| `{{defaultExpression}}` | Fallback expression of the Character Expressions extension |
+| `{{lastExpression}}` | Last expression of the current character. Accepts an optional name, e.g. `{{lastExpression::John}}` |
+| `{{availableExpressions}}` | List of all available expressions |
 
 ### Prompt Templates
 
@@ -5217,7 +5278,7 @@ If multiple personas are linked to the same character, you'll see a popup asking
 
 Your **default persona** is used whenever there's no other relevant lock. The default persona is recognizable by a yellow border around its avatar.
 
-- **To set/unset default**: Select the desired persona, then click the **<i class="fa-solid fa-crown"></i> Default** button under the "Connections" section (or use `/persona-lock type=default`).
+- **To set/unset default**: Select the desired persona, then click the **<i class="fa-solid fa-crown"></i> Default** button under the "Connections" section (or use `/persona-lock type=default on`).
 
 Only one persona can be chosen as the default persona.
 
@@ -5243,13 +5304,12 @@ All settings under the **Current Persona** are saved per-persona. A few global s
 
 ## Slash Commands for Personas
 
-### `/persona-lock type=<type?>`
+### `/persona-lock type=<type?> <state?>`
 
-- `chat` locks the current persona to your active chat.
-- `character` locks the current persona to the character in use.
-- `none` (or no argument) unlocks/clears the persona lock for the current context.
-- If used without arguments, it returns the current lock state (or an error if none is set).
-- The lock state can be chosen via `on`, `off` or `toggle`. Default is toggle.
+- `type=chat` (default) locks the current persona to your active chat.
+- `type=character` locks the current persona to the character in use.
+- `type=default` makes the current persona the default for new chats.
+- The state can be `on`, `off` or `toggle`. Without a state, the command only returns whether the persona is locked (`true` or `false`).
 
 ### `/persona <name>`
 
@@ -5261,7 +5321,7 @@ All settings under the **Current Persona** are saved per-persona. A few global s
 
 - Re-attributes all user messages in the active chat to the **current** persona and its name.
 
-> **Note:** The older `/lock` and `/unlock` commands remain for backward compatibility but may be removed in the future. Use `/persona-lock` instead.
+> **Note:** `/lock` and `/bind` are aliases of `/persona-lock`.
 
 ## Pro Tips
 
@@ -6184,6 +6244,10 @@ Supported sources:
 - Chutes
 - NanoGPT
 - Moonshot
+- Fireworks AI
+- CometAPI
+- Cloudflare Workers AI
+- Custom (OpenAI-compatible)
 
 For **most** sources, "Request model reasoning" does not determine whether a model does reasoning as it can't be disabled. If the backend and model support explicitly requesting disabled reasoning, the setting will do so. Otherwise, the model will always reason.
 
@@ -6191,7 +6255,7 @@ Provider-specific notes:
 
 - Claude and Google (2.5 Flash) allow thinking mode to be toggled; see Reasoning Effort.
 - Reasoning can be disabled for Z.AI (GLM) (https://docs.z.ai/api-reference/llm/chat-completion#body-one-of-0-thinking) and Moonshot (Kimi) (https://platform.moonshot.ai/docs/guide/use-kimi-k2-thinking-model). The setting maps to the `thinking.type` parameter. They do not support "Reasoning Effort".
-- For OpenRouter, when the "Request model reasoning" toggle is deactivated with the minimal reasoning effort set, thinking will be set to disabled for models that support it. The behavior is model-dependent; certain providers may reject such requests.
+- For OpenRouter and Fireworks AI, when the "Request model reasoning" toggle is deactivated with the minimal reasoning effort set, thinking will be set to disabled for models that support it. The behavior is model-dependent; certain providers may reject such requests.
 
 ### By Parsing
 
@@ -6244,15 +6308,16 @@ Reasoning Effort is a Chat Completion setting in the **<i class="fa-solid fa-sli
 | Models  | Opus 4, Sonnet 4/3.7             | o4-mini, o3\*, o1\*  | applicable models                | grok-3-mini          | sonar-deep-research  | applicable models |
 | Auto    | not specified, **no thinking**   | not specified        | not specified, effect depends    | not specified        | not specified        | not specified     |
 | Minimum | budgets 1024 tokens              | "low"                | "low", or 20% of max response    | "low"                | "low"                | "none"            |
-| Low     | 15% of max response, min 1024    | "low"                | "low", or 20% of max response    | "low"                | "low"                | "minimal"         |
+| Low     | 10% of max response, min 1024    | "low"                | "low", or 20% of max response    | "low"                | "low"                | "minimal"         |
 | Medium  | 25% of max response, min 1024    | "medium"             | "medium", or 50% of max response | "low"                | "medium"             | "low"             |
 | High    | 50% of max response, min 1024    | "high"               | "high", or 80% of max response   | "high"               | "high"               | "medium"          |
 | Maximum | 95% of max response, min 1024    | "high"               | "high", or 80% of max response   | "high"               | "high"               | "high"            |
 
 - For older Claude models that don't support adaptive thinking, budget is capped to 21333 if streaming is disabled. If the calculated budget would be less than 1024, then max response is changed to 2048.
-- Claude also supports adaptive thinking for Opus 4.6+ models, which can be enabled via `claude.enableAdaptiveThinking` in config.yaml (always on for Opus 4.7+). When enabled, the Reasoning Effort setting maps to adaptive thinking levels instead of token budgets. This setting takes precedence over the "Verbosity" setting for applicable models.
+- Claude also supports adaptive thinking for Opus 4.6+ models, which can be enabled via `claude.enableAdaptiveThinking` in config.yaml (always on for Opus 4.7 and newer, and for all Claude 5 and Fable models). When enabled, the Reasoning Effort setting maps to adaptive thinking levels instead of token budgets. This setting takes precedence over the "Verbosity" setting for applicable models.
 - For OpenRouter, Pollinations, Perplexity, xAI, Chutes, DeepSeek, AI/ML API, xAI, Electron Hub, only an OpenAI-style keyword is sent.
-- For GPT-5.4 and GPT-5.5 models on OpenAI, "Minimal" reasoning effort corresponds to "none", which disables reasoning.
+- On OpenAI and Azure OpenAI, "Minimum" is sent as "none" for GPT-5.4, GPT-5.5, GPT-5.6, GPT-6 Sol, GPT-6 Luna and GPT-6.1 Terra, which disables reasoning. GPT-6 Astra and GPT-6.1 Sol get "low" instead.
+- On OpenAI and Azure OpenAI, "Maximum" is sent as "max" for GPT-6 and GPT-6.1 models, and as "xhigh" for GPT-5.6.
 - For KoboldCpp running as a Chat Completion Custom API source, reasoning effort is sent as a `reasoning_effort` parameter with values "minimal", "low", "medium", "high", and "xhigh".
 - For other Custom (OpenAI-compatible) sources, a reasoning effort is sent only if the model supports it on the official OpenAI source.
 
@@ -6260,12 +6325,14 @@ Google AI Studio and Vertex AI are as follows:
 
 | Model          | Auto (dynamic thinking) | Minimum            | Low                          | Medium     | High       | Maximum               |
 | -------------- | ----------------------- | ------------------ | ---------------------------- | ---------- | ---------- | --------------------- |
-| 2.5 Pro        | thinkingBudget = -1     | 128                | 15% of max response, min 128 | 25% of max | 50% of max | lower of max or 32768 |
-| 2.5 Flash      | thinkingBudget = -1     | 0, **no thinking** | 15% of max response          | 25% of max | 50% of max | lower of max or 24576 |
-| 2.5 Flash Lite | thinkingBudget = -1     | 0, **no thinking** | 15% of max response, min 512 | 25% of max | 50% of max | lower of max or 24576 |
-| 3.0/3.1 Pro    | thinkingLevel = null    | "low"              | "low"                        | "low"      | "high"     | "high"                |
-| 3.0/3.1 Flash  | thinkingLevel = null    | "minimal"          | "low"                        | "medium"   | "high"     | "high"                |
+| 2.5 Pro        | thinkingBudget = -1     | 128                | 10% of max response, min 128 | 25% of max | 50% of max | lower of max or 32768 |
+| 2.5 Flash      | thinkingBudget = -1     | 0, **no thinking** | 10% of max response          | 25% of max | 50% of max | lower of max or 24576 |
+| 2.5 Flash Lite | thinkingBudget = -1     | 0, **no thinking** | 10% of max response, min 512 | 25% of max | 50% of max | lower of max or 24576 |
+| 3.x Pro        | thinkingLevel = null    | "low"              | "low"                        | "low"      | "high"     | "high"                |
+| 3.x Flash      | thinkingLevel = null    | "minimal"          | "low"                        | "medium"   | "high"     | "high"                |
+| 4, Helium      | thinkingLevel = null    | "low"              | "low"                        | "medium"   | "high"     | "high"                |
 
+- Gemini 3.7 Flash and 3.8 Flash get "low" for Minimum. Gemini 4 Hydrogen, Gemini 4 Neon and Gemini Helium get "xhigh" for Maximum.
 - For Gemini 2.5 Pro and 2.5 Flash/Lite, budget is capped to 32768 or 24576 tokens respectively, regardless of the streaming setting.
 
 # SECTION: SillyTavern_Usage_Prompts_tokenizer
@@ -6512,7 +6579,7 @@ Creating a new user automatically generates a subfolder in the /data/ directory 
 
 **Applies to: multi-user mode**
 
-Sign out of your current session.
+Sign out of your account. This ends your sessions on all devices, so you have to log in again everywhere.
 
 ### Settings Search
 
@@ -6844,7 +6911,7 @@ Customize the color scheme of every UI element to create your perfect theme. Col
 
 Fine-tune the visual presentation of the interface with these sliders.
 
-* **Chat Width**: Adjust chat window width (25-100% of screen)
+* **Chat Width**: Adjust chat window width (25-100% of screen). At 75% or more, the side panels open in fullscreen
 * **Font Scale**: Customize text size (0.5-1.5x)
 * **Blur Strength**: Control UI panel blur (0-30)
 * **Shadow Width**: Adjust text shadow intensity (0-5)
@@ -6878,6 +6945,8 @@ These switches control various UI features and behaviors. Some options can impro
 Allows you to apply custom CSS styles to further customize the appearance of the chat interface.
 
 Use <i class="fa-fw fa-solid fa-maximize" title="Expand icon"></i> **Expand** to expand the editor window for better visibility and editing.
+
+Use the checkbox next to the **Custom CSS** title to turn your custom CSS off without deleting it. This is useful to check whether a display problem comes from your CSS. The checkbox is not part of the theme, so it stays as it is when you switch themes. The `/custom-css` command does the same: `/custom-css on`, `/custom-css off` or `/custom-css toggle`.
 
 If you switch themes, your custom CSS will be replaced by the custom CSS of the new theme. Ensure you save your custom CSS to a theme if you want to keep it when switching themes.
 
@@ -7290,15 +7359,27 @@ The input `sing me a song` can activate either entry (both activated 2 keys), bu
 
 Allows to integrate World Info entries with STscripts from Quick Replies extension. If both the quick reply command and the WI entry have the same Automation ID, the command will be executed automatically when the entry with a matching ID is activated.
 
-Automations are executed in the order they are triggered, adhering to your designated sorting strategy, combining the Character Lore Insertion Strategy with the 'Priority' sorting. Which leads to Blue Circle entries processed first, followed by others in their specified 'Order'. Recursively triggered entries will be processed after in the same order.
+Automations are executed in the order they are triggered, adhering to your designated sorting strategy, combining the Lore Insertion Strategy with the 'Priority' sorting. Which leads to Blue Circle entries processed first, followed by others in their specified 'Order'. Recursively triggered entries will be processed after in the same order.
 
 The script command will run only once if multiple entries with the same Automation ID are activated.
 
 ### Character Filter
 
-A list of character names for which this entry can be activated. If this list is not empty, the entry will only be activated for characters whose names are on the list. When a tag is selected, the entry will only be activated for characters that have that specific tag.
+Limits the entry to certain characters, tags, or personas. Pick them in **Filter to Characters, Tags, or Personas**. If the list is empty, the entry is not limited.
 
-"Exclude" mode inverts the filter, meaning that the entry will be activated for all characters except those that are added to the list or that have the selected tag(s).
+Every item on the list has a mode. Click a selected item to switch between them:
+
+* ○ **One of** (default): at least one of the items with this mode must match.
+* ✓ **Required**: this item must match.
+* ✗ **Excluded**: the entry is not activated if this item matches.
+
+The modes can be combined. For example, with the tag "Fantasy" as Required, two characters as One of, and a persona as Excluded, the entry is activated if one of the two characters is active and has the tag, unless you use that persona.
+
+Only one character and one persona can be active at a time, so do not set more than one of them to Required. The entry would never be activated.
+
+If a character, tag, or persona on the list no longer exists, it is shown as "(missing)" and stays on the list until you remove it.
+
+**Info Entries from before SillyTavern 1.20.0:** Existing filters are converted when the World Info file is loaded, and work as before. Items of an entry that used the old "Exclude" checkbox become Excluded. If an entry had both characters and tags, the characters become One of and the tags become Required. SillyTavern 1.19 and older cannot read the new filters.
 
 ### Triggers
 
@@ -7553,14 +7634,17 @@ Start.bat --port 8000 --listen false
 | `--listen`                      | Makes SillyTavern listen on all network interfaces                   | boolean  |
 | `--whitelist`                   | Enables whitelist mode                                               | boolean  |
 | `--basicAuthMode`               | Enables basic authentication                                         | boolean  |
-| `--enableIPv4`                  | Enables the IPv4 protocol                                            | boolean  |
-| `--enableIPv6`                  | Enables the IPv6 protocol                                            | boolean  |
+| `--enableIPv4`                  | Enables the IPv4 protocol (`true`, `false` or `auto`)                | string   |
+| `--enableIPv6`                  | Enables the IPv6 protocol (`true`, `false` or `auto`)                | string   |
 | `--listenAddressIPv4`           | Specifies the IPv4 address to listen on                              | string   |
 | `--listenAddressIPv6`           | Specifies the IPv6 address to listen on                              | string   |
 | `--dnsPreferIPv6`               | Prefers IPv6 for DNS                                                 | boolean  |
+| `--enableKeepAlive`             | Enables HTTP/HTTPS keep-alive                                        | boolean  |
+| `--heartbeatInterval`           | Sets the heartbeat file interval in seconds (0 to disable)           | number   |
 | `--ssl`                         | Enables SSL                                                          | boolean  |
 | `--certPath`                    | Sets the path to your certificate file                               | string   |
 | `--keyPath`                     | Sets the path to your private key file                               | string   |
+| `--keyPassphrase`               | Sets the passphrase for your private key                             | string   |
 | `--browserLaunchEnabled`        | Automatically launches SillyTavern in the browser                    | boolean  |
 | `--browserLaunchHostname`       | Sets the browser launch hostname                                     | string   |
 | `--browserLaunchPort`           | Overrides the port for browser launch                                | string   |
@@ -7602,7 +7686,7 @@ See more about using environment variables in the Node.js documentation (https:/
 | `dataRoot` | Root directory for user data storage (standalone mode only) | `./data` | Any valid directory path |
 | `skipContentCheck` | Skip checks for new default content | `false` | `true`, `false` |
 | `enableDownloadableTokenizers` | Enable on-demand tokenizer downloads | `true` | `true`, `false` |
-| `whitelistImportDomains` | List of trusted domains for importing web-hosted character cards and assets | See here (https://github.com/SillyTavern/SillyTavern/blob/d118eee014330c37978cc0226f4ca74a1f321eea/default/config.yaml#L220) | Array of strings |
+| `whitelistImportDomains` | List of trusted domains for importing web-hosted character cards and assets. Redirects are only followed to domains on this list | `["cdn.discordapp.com", "files.catbox.moe", "raw.githubusercontent.com"]` | Array of strings |
 
 ## Logging Configuration
 
@@ -7669,6 +7753,8 @@ This is an additional layer of security to prevent Server-Side Request Forgery (
 
 **By default (`auto`) the filter turns on when the server listens on the network or user accounts are enabled, and stays off for a local single-user setup.** Before this setting was called `mode`, it was `privateAddressWhitelist.enabled` and off by default; existing configs are switched to `auto` once on update.
 
+In Docker, `auto` also allows the host (`host.docker.internal`) and the networks of the container, so that backends on the host or in another container of the same network keep working. This does not include the networks of the host itself if the container uses `network_mode: host`. Set `mode` to `true` to allow only the addresses in `allowedRanges`.
+
 | Setting | Description | Default | Permitted Values |
 |---------|-------------|---------|-----------------|
 | `privateAddressWhitelist.mode` | When to filter private addresses: `auto` turns it on for listen mode or user accounts | `auto` | `auto`, `true`, `false` |
@@ -7710,7 +7796,7 @@ If using basic auth behind a tunneled connection (e.g., Cloudflare Tunnel), make
 | `basicAuthUser.password` | Basic auth password | `"password"` | Any string |
 | `enableUserAccounts` | Enable multi-user mode | `false` | `true`, `false` |
 | `enableDiscreetLogin` | Hide the user list on the login screen | `false` | `true`, `false` |
-| `sessionTimeout` | User session timeout in seconds | `-1` (disabled) | Any number (-1 to disable, 0 for browser close, >0 for timeout) |
+| `sessionTimeout` | User session timeout in seconds. With a positive number, a session ends after this time without activity. An open SillyTavern tab keeps it active | `-1` (disabled) | Any number (-1 to disable, 0 for browser close, >0 for timeout) |
 | `perUserBasicAuth` | Use account credentials for basic auth | `false` | `true`, `false` |
 
 ### SSO Auto-Login
@@ -7736,6 +7822,7 @@ For example, to disable login rate limiting, set `rateLimiting.accountsLoginMaxA
 | `rateLimiting.preferRealIpHeader` | Use IP from headers configured in the Forwarded Headers Configuration instead of the socket IP for rate limiting | `false` | `true`, `false` |
 | `rateLimiting.accountsLoginMaxAttempts` | Maximum login attempts for user accounts before temporary lockout (1 minute) | `5` | Any positive integer, or `0` |
 | `rateLimiting.accountsRecoverMaxAttempts` | Maximum password recovery attempts before temporary lockout (5 minutes) | `5` | Any positive integer, or `0` |
+| `rateLimiting.accountsResetMaxAttempts` | Maximum account reset attempts before temporary lockout (5 minutes) | `5` | Any positive integer, or `0` |
 | `rateLimiting.basicAuthMaxAttempts` | Maximum basic auth attempts before temporary lockout (1 minute) | `5` | Any positive integer, or `0` |
 
 ## Request Proxy Configuration
@@ -7759,6 +7846,15 @@ Enabling a CORS proxy without proper security measures (e.g., IP, host, and priv
 | Setting | Description | Default | Permitted Values |
 |---------|-------------|---------|-----------------|
 | `enableCorsProxy` | Enable CORS proxy middleware | `false` | `true`, `false` |
+
+**Info For extension developers:**
+
+Requests through `/proxy/` other than `GET` need the CSRF token, like all other requests to the SillyTavern server. Use `getRequestHeaders()` from the context. The token is not passed on to the target.
+
+```js
+const { getRequestHeaders } = SillyTavern.getContext();
+await fetch('/proxy/https://example.com/api', { method: 'POST', headers: getRequestHeaders(), body: JSON.stringify(data) });
+```
 
 ## CORS Configuration
 
@@ -7867,6 +7963,18 @@ Enabling a CORS proxy without proper security measures (e.g., IP, host, and priv
 
 ## API Integration Settings
 
+### Request Header Overrides
+
+`requestOverrides` sets custom request headers for certain hosts. It applies to the KoboldAI and Text Completion APIs. Default: `[]`. Include the port in the host if it is not 80 or 443.
+
+```yaml
+requestOverrides:
+  - hosts:
+      - 127.0.0.1:5001
+    headers:
+      X-Custom-Header: value
+```
+
 ### OpenAI Configuration
 
 | Setting | Description | Default | Permitted Values |
@@ -7899,7 +8007,7 @@ See: Prompt Caching (https://platform.claude.com/docs/en/build-with-claude/promp
 | Setting | Description | Default | Permitted Values |
 |---------|-------------|---------|-----------------|
 | `claude.enableSystemPromptCache` | Enable system prompt caching | `false` | `true`, `false` |
-| `claude.cachingAtDepth` | Enable message history caching | `-1` | `-1` (disabled), `0` or positive integer |
+| `claude.cachingAtDepth` | Enable message history caching. Also applies to Claude models on OpenRouter, Electron Hub and NanoGPT (NanoGPT since 1.20.0) | `-1` | `-1` (disabled), `0` or positive integer |
 | `claude.extendedTTL` | Use 1h TTL instead of the default 5m. Note that this also increases the cost of the request. | `false` | `true`, `false` |
 | `claude.enableAdaptiveThinking` | Enables adaptive thinking for supported models (Opus 4.6+). Disable to enforce legacy thinking mode (with thinking budget). See: Adaptive Thinking (https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking) | `false` | `true`, `false` |
 
@@ -7911,6 +8019,12 @@ See: Prompt Caching (https://platform.claude.com/docs/en/build-with-claude/promp
 | `gemini.thoughtSignatures` | Adds thought signatures to requests (if available). Only for Gemini 3 and above | `true` | `true`, `false` |
 | `gemini.enableSystemPromptCache` | Enables caching of the system prompt (OpenRouter only) | `false` | `true`, `false` |
 | `gemini.image.personGeneration` | See: <https://ai.google.dev/gemini-api/docs/imagen#imagen-configuration> | `allow_adult` | `dont_allow`, `allow_adult`, `allow_all` |
+
+### NanoGPT Configuration
+
+| Setting | Description | Default | Permitted Values |
+|---------|-------------|---------|-----------------|
+| `nanogpt.useDirectApi` | Use the direct API host (https://docs.nano-gpt.com/api-reference/miscellaneous/api-hosts) for larger requests and longer inference. Keep it off on IPv6-only networks | `false` | `true`, `false` |
 
 ### DeepL Configuration
 
@@ -8103,7 +8217,7 @@ You can access an account self-management menu using an "Account" button under t
 
 ## Password recovery
 
-1. A password can be recovered from a login screen. You need access to the server console to get a one-time recovery code (consisting of 4 digits).
+1. A password can be recovered from a login screen. You need access to the server console to get a one-time recovery code (consisting of 6 digits). After too many wrong attempts (5 by default), the code is no longer valid and you have to request a new one.
 2. Alternatively, you can use a utility script in the SillyTavern server to reset a password by providing the user handle.
 
 ```txt
@@ -8331,7 +8445,7 @@ Save the file and restart SillyTavern if it was already running. You should be p
 
 ### Private address whitelisting
 
-While making outbound HTTP requests to addresses in the private IP ranges (e.g., `192.168.x.x`, `10.x.x.x`) from the server is allowed by default, you can restrict access to specific private addresses using the whitelist configuration. This is recommended when you have a private API running on your local network that you want to allow ST to access, but you want to prevent ST from accessing other devices on the local network.
+You can control which addresses in the private IP ranges (e.g., `192.168.x.x`, `10.x.x.x`) the SillyTavern server may send requests to. This is useful when you have a private API running on your local network that SillyTavern should use, while other devices on the network should stay out of reach.
 
 #### What is considered a "private address"?
 
@@ -8350,6 +8464,8 @@ privateAddressWhitelist:
 ```
 
 If a backend on another machine in your network (for example KoboldCpp, Ollama or ComfyUI at `192.168.x.x`) stops working, add its address to `allowedRanges` as shown below.
+
+The filter also applies when extensions are installed or updated. While it is on, extension repositories must use an `http://` or `https://` address. If your git server is in your private network, add its address to `allowedRanges` too.
 
 #### Add private addresses to the whitelist
 
@@ -9254,7 +9370,7 @@ You can use any model that supports image captioning (`VisionEncoderDecoderModel
 ### General configuration
 
 - **Model**: Choose the model for image captioning. Options vary based on the selected API.
-- **Allow reverse proxy**: Toggle to allow using a reverse proxy if defined and valid (OpenAI, Anthropic, Google, Mistral, xAI)
+- **Allow reverse proxy**: Toggle to allow using a reverse proxy if defined and valid (OpenAI, Anthropic, Google, Mistral, xAI, Z.AI, Moonshot)
 
 API keys and endpoint URLs for captioning sources are managed in the API Connections panel. Set the connection up in API Connections first, then select it as your captions source in Captioning.
 
@@ -10785,6 +10901,7 @@ RegEx is often used to apply a find-replace function on certain words in the cha
 - The buttons at the top are used to make a new script.
   - 'Global' scripts will apply to all characters and will be saved into `settings.json`.
   - 'Scoped' scripts will only apply to the currently active character, and will be saved into the character card's data.
+  - 'Preset' scripts are saved in the current settings preset and only available while it is selected.
 - 'Import' lets you import RegEx scripts which were exported from another instance of SillyTavern.
 
 Below this is a list of your scripts with some action buttons.
@@ -10795,6 +10912,16 @@ Below this is a list of your scripts with some action buttons.
 - 'Move to scoped' (down arrow) will convert a global script to a scoped script and apply it to the current character. In reverse (up arrow), it would convert a scoped script to global.
 - 'Export' will cause your browser to download an exported `.json` file of the Script, which can then be shared and imported into another instance of SillyTavern.
 - 'Delete' (trashcan) deletes the script.
+
+### Regex Presets
+
+**Regex Presets** save which scripts are enabled and in which order, so you can switch between groups of scripts. Use the buttons next to the dropdown to create, update, re-apply, or delete a preset. Connection Profiles can save the selected preset too.
+
+The `/regex-preset` command selects a preset by name or ID. Without an argument, it returns the ID of the current preset. The command waits until the chat is reloaded. Use `await=false` to continue right away.
+
+```stscript
+/regex-preset My Preset
+```
 
 ## RegEx Editor
 
@@ -11240,11 +11367,13 @@ Most common Stable Diffusion generation settings are customizable within the Sil
 | Cloudflare Workers AI (https://www.cloudflare.com/developer-platform/products/workers-ai/)       | Cloud, paid, various models with vision capabilities                                            |
 | Chutes (https://chutes.ai/)                                                                      | Cloud                                                                                           |
 | ComfyUI (https://github.com/comfyanonymous/ComfyUI)                                              | Local, open source (GPL3), free of charge, see ComfyUI Configuration. |
+| Custom (OpenAI-compatible)                                                                        | Local or cloud, any server with an OpenAI-compatible image route. See Custom (OpenAI-compatible). |
 | Draw Things (https://drawthings.ai/)                                                             | Local, Mac/iOS, free of charge                                                                  |
 | Electron Hub (https://electronhub.ai/)                                                           | Cloud, paid                                                                                     |
 | FAL.AI (https://fal.ai/)                                                                         | Cloud, paid                                                                                     |
 | Google AI Studio (https://aistudio.google.com/) / Google Vertex AI (https://cloud.google.com/vertex-ai) | Cloud, paid. Imagen model series. AI Studio supports less models.                       |
 | HuggingFace Serverless (https://huggingface.co/docs/api-inference/index)                         | Cloud, free of charge                                                                           |
+| MiniMax (https://www.minimax.io/)                                                                | Cloud, paid. Uses the same API key as the MiniMax chat and TTS sources.                         |
 | NanoGPT (https://nano-gpt.com/)                                                                  | Cloud, paid                                                                                     |
 | NovelAI Diffusion (https://novelai.net/)                                                         | Cloud, requires an active subscription                                                          |
 | OpenAI (https://platform.openai.com/)                                                            | Cloud, paid                                                                                     |
@@ -11423,6 +11552,22 @@ You can also switch between styles using the `/imagine-style` command (or `/sd-s
 Generated images inserted into the chat are hidden in the main API prompts by default, but this can be overriden individually per generation initiator ("Magic wand" icon, slash command, interactive mode). This can be used for making the experience more immersive by letting the characters "acknowledge" the images. Multimodal models in Chat Completions API may also 'see' the images if "Send inline images" is enabled.
 
 A text message can be customized by changing the "Chat Message Template" under Image Prompt Templates. All regular macros can be used in this template, plus a special `{{prompt}}` macro to specify where the image prompt will be added.
+
+## Custom (OpenAI-compatible)
+
+Connects to any server that supports the OpenAI image route (`/v1/images/generations`), for example KoboldCpp.
+
+1. Select **Custom (OpenAI-compatible)** as the source.
+2. Enter the **Endpoint Base URL** including `/v1`, for example `http://localhost:5001/v1`.
+3. Set an **API Key** if the server needs one.
+4. Select a model. If the server does not list its models, set the model in **Additional Parameters**.
+
+**Additional Parameters** takes a YAML object that is added to the request. Its values overwrite the ones SillyTavern sends:
+
+```yaml
+model: my-image-model
+quality: hd
+```
 
 ## ComfyUI Configuration
 
@@ -12067,6 +12212,7 @@ Available options (list may change over time):
 - **Edge** - free, runs via Azure. When running with "Plugin" selected as the provider, you also need to install this server plugin (https://github.com/SillyTavern/SillyTavern-EdgeTTS-Plugin). Other option requires Extras API (deprecated) to run.
 - **Electron Hub** - reuses your Electron Hub (https://electronhub.ai/) API key to access cloud voices (GPT-4o Mini TTS, Microsoft neural voices, etc.) with per-model controls.
 - **ElevenLabs** - paid subscription required. Get an API key from ElevenLabs (https://elevenlabs.io/).
+- **Fish Audio** - requires an API key from Fish Audio (https://fish.audio/app/api-keys). Your own voices are loaded automatically. Other voices can be added by their reference ID. Voice previews use API credits.
 - **Google Translate** - a free voice provided by Google, one per language, quality can vary widely.
 - **Google Gemini TTS** - requires an API key from either Vertex AI or AI Studio, uses Gemini TTS (https://cloud.google.com/text-to-speech/docs/gemini-tts) models.
 - **Kokoro** - free, uses kokoro.js (https://www.npmjs.com/package/kokoro-js) to run the model locally in your browser. However, some browsers (https://caniuse.com/webgpu) may not support WebGPU for the device option.
@@ -12077,7 +12223,12 @@ Available options (list may change over time):
 - **Pollinations** - free of charge access to OpenAI TTS models, but with a rate limit. Website (https://pollinations.ai/).
 - **Silero** - free, runs on your PC, quality can vary widely. Requires a dedicated API server (https://github.com/ouoertheo/silero-api-server) installation or Extras API (deprecated).
 - **System** - uses your OS TTS engine, if one exists. Quality can vary widely depending on the OS.
+- **VoxSherpa** - free, uses the local HTTP server of the VoxSherpa (https://github.com/CodeBySonu95/VoxSherpa-TTS) Android app (6.1 or newer). Default endpoint: `http://127.0.0.1:9595`. To use it from another device, allow LAN access in the app and enter the address of the phone.
 - **XTTS** - free, requires a dedicated API server installation. See the XTTS page for setup instructions.
+- **Chutes** - cloud, uses your Chutes (https://chutes.ai/) API key.
+- **Volcengine** - cloud, requires a Volcengine (Doubao) App ID and Access Key.
+- **SpeechT5** - free, runs on the SillyTavern server.
+- **Other local servers** - each needs its own server installation: Chatterbox (https://github.com/devnen/Chatterbox-TTS-Server), CosyVoice (https://github.com/v3ucn/CosyVoice_For_Windows), GSVI (https://github.com/X-T-E-R/GPT-SoVITS-Inference), GPT-SoVITS-Adapter (https://github.com/guoql666/GPT-SoVITS_sillytavern_adapter), GPT-SoVITS-V2 (https://github.com/v3ucn/GPT-SoVITS-V2), SBVits2 (https://github.com/litagin02/Style-Bert-VITS2), VITS (https://github.com/Artrajz/vits-simple-api), and TTS WebUI.
 
 More providers can be added by extensions. They show up in the same list once installed. To build one, see TTS providers.
 
@@ -12633,6 +12784,102 @@ Unlikely, it can't run apps that require PyTorch without some arcane black magic
 
 Your best solution is to host the TTS API on your PC over the local network, just don't forget to specify the host and port to listen on - see README (https://github.com/daswer123/xtts-api-server/blob/main/README.md).
 
+# SECTION: SillyTavern_For_Contributors_Agents_extensions
+
+# Build an Extension with an Agent
+
+Extensions are a good place to work with an agent. You decide what it does and how, and nobody has to review it before you can use it. The full reference is UI Extensions.
+
+## Set it up
+
+1. Make a separate copy of SillyTavern, so that the agent does not see your real data.
+2. Create the folder of your extension in `public/scripts/extensions/third-party/`, for example `third-party/My-Extension`. Make it its own Git repository with `git init`.
+3. Start the agent in the **main folder of the copy**, not in the folder of the extension. Only then does it find the guides, and the code it has to work with.
+
+Git ignores the `third-party` folder, so your extension does not get mixed up with SillyTavern.
+
+Does your extension need long chats or big lorebooks to be useful? You can also develop it with your real data. A good way is to build it in the copy, and then install it in your own SillyTavern to try it.
+
+## Start with a plan
+
+```text
+I want to build a SillyTavern extension in public/scripts/extensions/third-party/My-Extension.
+
+Read AGENTS.md and the st-writing-extensions skill first.
+
+The extension should: <what you see, what you click, what happens>
+
+Before you write code, tell me:
+- which parts SillyTavern can do already
+- which events and context functions you will use
+- where the data is stored
+- what the smallest useful first version is
+- whether something is missing in SillyTavern itself
+
+Keep the extension in its own folder. If SillyTavern is missing an event or a function,
+do not work around it. Tell me, and we decide together.
+```
+
+## When SillyTavern is missing something
+
+Sometimes there is no event for what you need, a function is not available to extensions, or a text cannot be translated. Agents then like to build a workaround. It works today, and breaks with an update or with another extension.
+
+**Help to add the missing part instead.** We are happy about small changes like these:
+
+- a new event, or more information in an existing one
+- a function or a hook that extensions can use
+- a missing translation
+- a fix for a bug that your extension ran into
+
+Your agent can prepare the change in your fork of SillyTavern, apart from your extension. Read it, try it, and make sure you can explain it. Then open the pull request. Contribute to SillyTavern shows how.
+
+Do not only change the files in your own copy. The change is gone with the next update, and nobody who installs your extension has it.
+
+## What agents often get wrong
+
+| Problem | Ask for this |
+| --- | --- |
+| It replaces functions of SillyTavern or the browser, such as `fetch` | Use events and `SillyTavern.getContext()` |
+| It watches the page to guess what is going on | Use an event |
+| It only works with one API | Use `generateRaw()` or `generateQuietPrompt()`, and test a Chat Completion and a Text Completion connection |
+| It saves a lot of data in the extension settings | Use files. Settings are loaded and saved as a whole, again and again |
+| It saves an API key in the extension settings | Never do this. Every extension can read them. Use `providerRequests`, or ask for the key in each session and do not save it |
+| It forgets group chats, swipes, or changing the chat | Test each of them |
+| It puts text from a character or a model into the page as HTML | Escape or sanitize it first |
+
+## Test it yourself
+
+- [ ] Reload the page. The browser console shows no new errors.
+- [ ] Turn the extension off and on again.
+- [ ] Switch between characters, and open a group.
+- [ ] Swipe, edit and delete a message while it is active.
+- [ ] Use it in a long chat, and on a phone if it has an interface.
+- [ ] Install it in another copy with the link to its repository. Files you forgot to commit show up here.
+
+## Guides for your own repository
+
+If other people will work on your extension, add an `AGENTS.md` to its repository. Keep it short:
+
+```md
+# My Extension
+
+A UI extension for SillyTavern. It <what it does>.
+
+- To work on it, put this repository into `public/scripts/extensions/third-party/`
+  of a separate SillyTavern copy. Use real data only if the person says so.
+- Read `AGENTS.md` and `.agents/skills/st-writing-extensions/SKILL.md` of SillyTavern first.
+- Missing an event or a function in SillyTavern? Do not work around it. Suggest a small
+  change for SillyTavern, and prepare it only if the person agrees.
+- Settings are in `extensionSettings.my_extension`. Old settings have to keep working.
+- Test with: <the steps that show it works>
+```
+
+## Share it
+
+Anyone can install your extension with the link to its repository. Say in the README what it does, which data it sends where, and what it costs, if anything.
+
+When it is finished and useful for others, you can suggest it for the list inside SillyTavern. See Extension submissions.
+
 # SECTION: SillyTavern_For_Contributors_Writing-Extensions
 
 # UI Extensions
@@ -12647,17 +12894,18 @@ To extend the functionality of the Node.js server, see the Server Plugins page.
 
 * Consider STscript as a simpler alternative to writing a full-fledged extension.
 * Go through the MDN Course (https://developer.mozilla.org/en-US/docs/Learn/JavaScript) and come back when you're done.
+* Build it with an AI agent. The guide shows how to set it up, and what to check.
 
 ## Extension submissions
 
-Want to contribute your extensions to the official content repository (https://github.com/SillyTavern/SillyTavern-Content)? Contact us!
+You can share an extension with the link to its repository. Anyone can install it with that link.
 
-To ensure that all extensions are safe and easy to use, we have a few requirements:
+SillyTavern also has a list of endorsed extensions, which people install with **Download Extensions & Assets**. If your extension is finished and useful for others, you can suggest it:
 
-1. Your extension must be open-source and have a libre license (see Choose a License (https://choosealicense.com/licenses/)). If you are unsure, AGPLv3 is a good choice.
-2. Extensions must be compatible with the latest release version of SillyTavern. Please be ready to update your extension if something in the core changes.
-3. Extensions must be well-documented. This includes a README file with installation instructions, usage examples, and a list of features.
-4. Extensions that have a server plugin requirement to function will not be accepted.
+1. Check the rules for listed extensions (https://github.com/SillyTavern/SillyTavern-Content#extension-submissions). In short: it is useful, works with the latest release without a server plugin, has a libre license, readable code and a good README, and handles user data and API keys safely.
+2. Add your extension to the list with a pull request to SillyTavern-Content (https://github.com/SillyTavern/SillyTavern-Content). The rules page explains how.
+
+The list is a selection, so an extension can be declined even if it follows every rule.
 
 ## Examples
 
@@ -13009,6 +13257,38 @@ const character = SillyTavern.getContext().characters[characterId];
 const myData = character.data?.extensions?.my_extension_key;
 ```
 
+To import character cards, pass the files to `characterCards.import`. It works like dropping the files on the page: the user may be asked which tags to import, and the last imported character is selected in the list. You get the avatar file names of the new characters; files that could not be imported are left out.
+
+```js
+// PNG, JSON, YAML, CHARX or BYAF files
+const avatars = await SillyTavern.getContext().characterCards.import(files);
+```
+
+### Files
+
+For data that is too large for the settings, store files on the server. They belong to the current user and are kept in one flat folder, so start their names with the name of your extension. Names can only contain letters, numbers, `_`, `-` and `.`.
+
+```js
+const { getRequestHeaders } = SillyTavern.getContext();
+
+const post = (url, body) => fetch(url, {
+    method: 'POST',
+    headers: getRequestHeaders(),
+    body: JSON.stringify(body),
+});
+
+// Save a file. The content has to be Base64-encoded. Returns the path to load it from
+const saved = await post('/api/files/upload', { name: 'my-extension_notes.txt', data: btoa('Hello') });
+const { path } = await saved.json();
+
+// List the names of your files. Without a prefix, you get all files of the user
+const listed = await post('/api/files/list', { prefix: 'my-extension_' });
+const names = await listed.json();
+
+// Delete a file by its path
+await post('/api/files/delete', { path });
+```
+
 ### Settings presets
 
 Arbitrary JSON data can be stored in the settings presets of the main API types. It will be exported and imported along with the preset JSON, so you can use it to store extension-specific settings for the preset. The following API types support data extensions in settings presets:
@@ -13189,11 +13469,15 @@ The main event types are:
 * `PERSONA_UPDATED`: a persona has been updated.
 * `PERSONA_RENAMED`: a persona has been renamed.
 * `PERSONA_DELETED`: a persona has been deleted.
+* `PERSONA_LOCK_CHANGED`: a persona was locked or unlocked. Receives `{ type }` with `'chat'`, `'character'` (also used for groups), or `'default'`.
+* `PERSONA_SELECTION_REQUESTED`: several personas are connected to the opened chat, and the selection popup is about to open. Receives `{ personas, connection, selected }`. Set `selected` to one of the `personas` to choose it, or to `null` to choose none. The popup is then skipped.
 
 **Settings and presets:**
 
 * `SETTINGS_UPDATED`: the application settings have been updated.
+* `THEME_UPDATED`: a theme value was applied: colors, blur, shadow, avatar style, chat style, or Custom CSS. Switching the theme emits it once. Read the values from `powerUserSettings` in the context.
 * `PRESET_CHANGED`: the active preset has been changed.
+* `OAI_PRESET_SAVED`: a Chat Completion preset has been saved. Receives `{ data, presetName }`.
 * `MAIN_API_CHANGED`: the main API type has been switched.
 * `CHATCOMPLETION_SOURCE_CHANGED`: the chat completion source has changed.
 * `CHATCOMPLETION_MODEL_CHANGED`: the chat completion model has changed.
@@ -13208,6 +13492,11 @@ The main event types are:
 
 * `TOOL_CALLS_PERFORMED`: tool calls have been executed.
 * `TOOL_CALLS_RENDERED`: tool call results have been rendered in the chat.
+
+**Backgrounds and expressions:**
+
+* `BACKGROUND_CHANGED`: the visible background has changed, also by a chat lock or a chat switch. Receives the CSS `url()` value.
+* `EXPRESSION_UPDATED`: the Character Expressions extension changed the sprite of a character. Receives `{ name, spriteFolderName, expression, imageSrc }`. `imageSrc` is `null` if the character has no sprite for the expression.
 
 **Text-to-Speech:**
 
@@ -13368,6 +13657,27 @@ export async function onClean() {
 ## Generating text
 
 SillyTavern provides several functions to generate text in different contexts using the currently chosen LLM API. These functions allow you to generate text in the context of a chat, raw generation without any context, or with structured outputs.
+
+### Sending a message as the user
+
+`chatInput` sends from the chat box the same way as the send button: slash commands run, attached files go along, and a generation starts. Available since SillyTavern 1.20.0.
+
+```js
+const { chatInput, isGenerating } = SillyTavern.getContext();
+
+if (!isGenerating()) {
+    // Add files to the next message (an array of File objects)
+    await chatInput.attachFiles([new File(['Some notes'], 'notes.txt', { type: 'text/plain' })]);
+    await chatInput.send('Please read the attached notes.');
+}
+```
+
+* `chatInput.send(text, { forceChId })`: sends the text. Without `text`, it sends what is already typed. In a group chat, `forceChId` is the index of the member in `characters` who should reply. If that character is not a member of the group, the normal reply order is used.
+* `chatInput.attachFiles(files)`: adds files to the next message. Files that are already attached are kept.
+* `chatInput.getFiles()`: returns the files waiting to be sent.
+* `chatInput.clearFiles()`: removes them.
+
+`isGenerating()` returns `true` while a reply is being generated, in solo and group chats. Check it before you send: during a running generation, `send()` only fills the chat box.
 
 ### Within a chat context
 
@@ -13560,8 +13870,6 @@ unregisterMacro('fizz');
 ```
 
 ## Message formatting hooks
-
-**Warning Staging Feature:** This is currently only available on the `staging` branch of SillyTavern, and not part of the latest release.
 
 Extensions can hook into the message formatting pipeline to transform message text before it reaches the DOM. This is useful for adding annotations (ruby tags, tooltips), highlighting, or custom text transformations.
 
@@ -13827,6 +14135,27 @@ const checkboxValue = popup.inputResults?.get('my_checkbox');
 | `POPUP_TYPE.DISPLAY` | Content-only popup with a close button |
 | `POPUP_TYPE.CROP` | Image cropping popup |
 
+### Popup events
+
+Available since SillyTavern 1.20.0. `POPUP_OPENED` fires when a popup opens, and `POPUP_CLOSED` when it was answered and is gone. Both receive the `Popup` object, so you can read it, or answer it like a click would:
+
+```js
+const { eventSource, event_types, POPUP_TYPE } = SillyTavern.getContext();
+
+eventSource.on(event_types.POPUP_OPENED, (popup) => {
+    if (popup.type === POPUP_TYPE.CONFIRM) {
+        console.log('A confirmation is open:', popup.content.textContent);
+        // popup.completeAffirmative() would confirm it, popup.completeNegative() would decline it
+    }
+});
+
+eventSource.on(event_types.POPUP_CLOSED, (popup) => {
+    console.log('Answered with', popup.result, popup.value);
+});
+```
+
+The events fire for all popups, also those of SillyTavern and other extensions. Only answer popups that you know.
+
 ### Toast notifications
 
 For lightweight feedback, use `toastr` (globally available):
@@ -13837,6 +14166,32 @@ toastr.error('Failed to connect to API');
 toastr.warning('This feature is experimental');
 toastr.info('Processing...');
 ```
+
+## Action buttons
+
+Available since SillyTavern 1.20.0. `actions.register` adds a button to the extensions (wand) menu, to every message, or beside the chat input. You don't need to know the containers and classes of the page.
+
+```js
+const { actions } = SillyTavern.getContext();
+
+const action = actions.register('my-extension:summarize', {
+    place: 'message',
+    label: 'Summarize',
+    icon: 'fa-list',
+    run: ({ messageId }) => console.log('Summarize message', messageId),
+});
+
+// Remove the button again
+action.unregister();
+```
+
+* The ID must be unique among all extensions, so start it with the name of yours.
+* `place`: `'wand'`, `'message'` or `'input'`.
+* `label`: the text in the wand menu, and the tooltip in the other places.
+* `icon`: a Font Awesome (https://fontawesome.com/search?ic=free) class. Optional.
+* `run`: called when the button is used. Message actions receive the `messageId`.
+
+`actions.list(place)` returns the buttons that are there right now, as `{ id, label, icon, element, run }`. It includes buttons that extensions added to the page themselves, with `id` set to `null`. For messages, pass the message: `actions.list('message', { messageId: 0 })`. The message has to be displayed in the chat.
 
 ## Data bank scrapers
 
@@ -13933,11 +14288,11 @@ Extension settings are accessible to all other extensions and are stored in plai
 ```js
 // BAD - Don't do this!
 extensionSettings[MODULE_NAME].apiKey = 'secret_key_123';
-
-// NOTE: There is no secure way to store secrets in client-side extensions.
-// If you need to handle sensitive data, use server plugins instead.
-// See: https://docs.sillytavern.app/for-contributors/server-plugins/
 ```
+
+If your extension calls an API that needs a key, use keyed provider requests (SillyTavern 1.20.0 or newer). The user saves the key in SillyTavern's key manager, and the server adds it to requests for that host. Your extension never sees it.
+
+The body can be JSON or text. File uploads and WebSocket connections are not supported. If a key can only be used in the browser, ask for it in each session and do not save it.
 
 **Sanitize user inputs**
 
@@ -14075,6 +14430,213 @@ function loadSettings() {
 }
 ```
 
+# SECTION: SillyTavern_For_Contributors_Agents_content
+
+# Scripts, World Info and Characters with an Agent
+
+You can get a lot out of SillyTavern without writing an extension. For these tasks, a normal chat with an AI is enough. It does not need access to your files.
+
+## Give it the right reference
+
+Models know little about STscript, and they mix up macros from different apps. They invent commands that look right. Give them the reference first:
+
+| Task | Reference |
+| --- | --- |
+| Scripts and Quick Replies | STscript Language Reference |
+| Placeholders such as `{{user}}` | Macros |
+| World Info | World Info |
+| Characters | Character Design |
+
+If the tool can open links, send it the address of the page. If not, paste the part that matters.
+
+Your own SillyTavern has the list that fits your version and your extensions. Type `/help slash` for the commands and `/help macros` for the macros.
+
+## Scripts
+
+Describe what starts the script, what it does, and what you see at the end:
+
+```text
+Write an STscript for a SillyTavern Quick Reply. Use only commands from the reference I gave you.
+
+When I click the button, ask me for a place. Save it in a variable of this chat.
+Then show a short message with the new place.
+If I cancel or enter nothing, change nothing.
+
+Explain each line in one sentence.
+```
+
+Then check it:
+
+1. Paste it into a new Quick Reply. The editor shows commands and arguments it does not know.
+2. Run it in a chat that does not matter.
+3. Cancel every question it asks, and leave inputs empty. That is where most scripts break.
+4. Look for commands that delete or hide messages, or that send something to the model in a loop.
+
+## World Info
+
+World Info is more than lore. An entry is a piece of prompt that is added when its conditions are met. Tell the agent that, or it will only write encyclopedia articles.
+
+- **Give it an example.** Create one entry the way you like it, export the book, and use that file as the pattern. This also shows the agent the correct format.
+- **Say when each entry is needed.** The keys are as important as the text. Ask for words that really appear in your chats.
+- **Ask for short entries** that make sense on their own. The model sees them without the rest of the book.
+- **Import the result as a new book**, with a new file name. A book with the same name would be replaced. Keep the old one until you are happy.
+
+Then test it. An imported book is not active yet. Select it in **Active World(s) for all chats**, or connect it to your test chat as Chat Lore. Write a message with one of the keys, let the model reply, and check that the right entries were added, and not half of the book. Prompt Itemization shows what was sent.
+
+## Characters
+
+An agent can help to sort ideas, shorten a description, or find contradictions. Keep an eye on three things:
+
+- `{{char}}` and `{{user}}` stay as they are. They must not be replaced with names.
+- Example messages keep their format. See Character Design.
+- Longer is not better. Everything permanent costs space in every single message.
+
+## When a script is not enough
+
+If the script gets long, needs its own window, or has to react to everything that happens, it is time for an extension.
+
+# SECTION: SillyTavern_For_Contributors_Agents_contributing
+
+# Contribute to SillyTavern with an Agent
+
+You may use AI tools for your contribution. What counts is the result, and that **you** understand it. You are responsible for the code, no matter who wrote it.
+
+The rules for all contributions are in CONTRIBUTING.md (https://github.com/SillyTavern/SillyTavern/blob/release/CONTRIBUTING.md). Agents get theirs from AGENTS.md (https://github.com/SillyTavern/SillyTavern/blob/release/AGENTS.md). This page is about your part.
+
+## Is it a good idea for a pull request?
+
+Agents write code quickly, for ideas that nobody will merge too. Check this first:
+
+- **Bug fixes** are always welcome. So are updates for what SillyTavern already supports.
+- **Small additions for extensions** are very welcome too: a missing event, a hook, a function in the context, or a translation.
+- **A new API provider** almost never becomes part of SillyTavern. Use **Custom (OpenAI-compatible)**, or write a provider extension.
+- **Big features, changes to macros, and new dependencies** need an issue first, so that we can agree on the idea.
+- **A feature that only some people want** is often better as an extension.
+
+Stop and talk first (https://github.com/SillyTavern/SillyTavern/blob/release/AGENTS.md#stop-and-talk-first) has the whole list. A good issue is worth more than a pull request that has to be closed.
+
+## Work on it
+
+1. Fork SillyTavern, clone your fork into a separate folder, and start a new branch from `staging`.
+2. Let the agent find the cause before it fixes anything:
+
+   ```text
+   Read AGENTS.md and the guides it links for this area.
+
+   The bug: <what you did, what you expected, what happened instead>
+
+   Find the cause and show me the place in the code. Do not change anything yet.
+   Then tell me where else the same problem can happen.
+   ```
+
+3. Agree on the smallest change that solves it.
+4. Try it in a running SillyTavern. Passing tests do not show that a button works.
+
+## Keep it small
+
+One pull request does one thing. The soft limit is **200 changed lines of code**. Only code that runs in SillyTavern and has to be maintained counts. Tests, documentation, translations, and npm or build files do not.
+
+Agents like to clean up other code on the way, or to add options nobody asked for. Have that removed. If the change is still too big, ask for a plan to split it, where every part works on its own.
+
+## Before you open it
+
+**You open the pull request, not the agent on its own.** It can prepare everything, and it can open the pull request for you after you have read the result and said yes. It should never do that in the background.
+
+Read the whole diff yourself. For each part, ask: do I know why this is here? If not, ask the agent, or take it out.
+
+- [ ] The pull request goes to `staging`.
+- [ ] There are no changes that do not belong to it.
+- [ ] I have tried it myself.
+- [ ] The description is short and in my own words: why, what changed, how to test it.
+- [ ] It says honestly what I did not test.
+
+Long texts written by an AI make a review slower. Three honest sentences are better than three pages.
+
+## When you get a review
+
+Read the comments yourself, and answer them yourself. An agent can help you to understand a comment, or to make the change. Do not let it write the conversation with the maintainers.
+
+Comments from review bots can be wrong. Check them before you change something.
+
+# SECTION: SillyTavern_For_Contributors_Agents_index
+
+# Working with AI Agents
+
+Coding agents such as Claude Code, Codex or GitHub Copilot can write scripts, build extensions and fix bugs in SillyTavern. They work much better when they know how SillyTavern works, and when you know what to check. This section helps with both.
+
+You do not need an agent for anything here, and you do not need to be a programmer to use one.
+
+## What do you want to make?
+
+Start with the smallest thing that solves your problem. Agents like to build big things when a small one is enough.
+
+| You want to | Make this | Guide |
+| --- | --- | --- |
+| Automate clicks, add buttons, build a small game or tool in the chat | A script in a Quick Reply | Scripts, World Info and characters |
+| Add instructions or facts to the prompt, but only when they are needed | World Info entries | Scripts, World Info and characters |
+| Add an interface, store data, react to messages, change the prompt with code | A UI extension | Build an extension |
+| Connect an API service | Often nothing. Try **Custom (OpenAI-compatible)** first | Integrating an External Provider |
+| Fix a bug or improve SillyTavern for everyone | A pull request | Contribute to SillyTavern |
+
+## The guides for agents
+
+SillyTavern 1.20.0 and newer come with guides written for agents. They are part of the repository, so they always match the version you have.
+
+- `AGENTS.md` (https://github.com/SillyTavern/SillyTavern/blob/release/AGENTS.md) is the start. It has the rules that apply everywhere, and links to the rest.
+- The frontend, the backend and the extensions folder have their own `AGENTS.md`.
+- **Skills** are instructions for one kind of task. They are in the `.agents/skills` folder: extensions, generation and API connections, STscript, macros, World Info, tests, and documentation.
+
+Many tools read `AGENTS.md` on their own when you start them in the SillyTavern folder, such as current versions of Claude Code and Codex. This depends on the tool, its version and your settings. Ask the agent which guides it has read. If `AGENTS.md` is missing, begin with this:
+
+```text
+Read AGENTS.md first. Then open the guides it links for this task, before you change anything.
+```
+
+Does your tool only have a chat window, and no access to files? Give it the text of the guide that fits. Every page of this documentation is also available as plain Markdown in the docs repository (https://github.com/SillyTavern/SillyTavern-Docs).
+
+## Keep your data safe
+
+An agent can read, change and delete every file it has access to. What it reads is usually sent to the company that runs the model.
+
+**Warning Your SillyTavern folder is private:** The `data` folder has your chats, your characters, and your API keys in `secrets.json`. If you are not sure what an agent will do, give it a separate copy of SillyTavern. It starts with empty data.
+
+### Use a separate copy
+
+This is the best choice for most work, and always for changes to SillyTavern itself. Set it up once:
+
+```sh
+git clone -b release https://github.com/SillyTavern/SillyTavern SillyTavern-dev
+cd SillyTavern-dev
+npm ci
+node server.js --port 8011
+```
+
+It opens at `http://127.0.0.1:8011`, next to your normal SillyTavern. To change SillyTavern itself, use `-b staging` instead of `-b release`.
+
+- Only copy characters and chats into it that you do not mind sharing with the agent.
+- Type API keys into SillyTavern yourself. Never paste them into the chat with the agent.
+- Read a command before you allow it, above all when it deletes something or touches a folder outside the copy.
+
+### Use your real data
+
+Some extensions are easier to build with the chats, characters and lorebooks you really use. You can do that, if you know what it means: the agent, and the company behind it, can see what it reads.
+
+1. **Make a backup first.** Open the user settings, select **Account**, then **Download Backup**.
+2. **Let the agent work in the separate copy, and try the result yourself.** Install the extension in your own SillyTavern, use it with your real chats, and tell the agent what you see. This way the agent does not need your data.
+3. **If it has to see real data**, copy the one chat or book it needs into a new folder. Do not use the folder of the extension: files in there are easily published with it. Delete the copy afterwards.
+4. **Check what the agent may read.** Opening only one folder is not a lock. Many agents can still read other folders on your computer, unless you forbid it in their settings.
+5. Never give it `secrets.json`, and never let it run automated tests on your real data. They create and delete things.
+
+## Work in small steps
+
+1. **Say what you want to reach**, not how to code it. Describe what you click and what should happen then.
+2. **Ask for a plan first.** Ask which existing feature comes closest. Often half of it is there already.
+3. **Build one small part**, try it in SillyTavern, then go on.
+4. **Tell it what you see.** Copy the error from the browser console (press F12) instead of writing "it does not work".
+5. **Start a new session** when it goes in circles. Give it the goal and what you have learned.
+
+An agent sounds just as sure when it is wrong. "Done and tested" can mean that it only read the code. Ask what exactly it ran, and try it yourself.
+
 # SECTION: SillyTavern_For_Contributors_Function-Calling
 
 # Function Calling
@@ -14098,12 +14660,13 @@ Function Calling allows adding dynamic functionality to your extensions by letti
 
 ## Prerequisites and limitations
 
-1. This feature is only available for Chat Completion API, supported by the following sources: Custom (OpenAI-compatible), AI/ML API, AI21, Azure OpenAI, Chutes, Claude, Cloudflare Workers AI, Cohere, DeepSeek, Electron Hub, Fireworks, Google AI Studio, Google Vertex AI, Groq, MiniMax, MistralAI, Moonshot (Kimi), NanoGPT, OpenAI, OpenRouter, Pollinations, SiliconFlow, xAI (Grok), and Z.AI (GLM).
+1. This feature is only available for Chat Completion API, supported by the following sources: Custom (OpenAI-compatible), AI/ML API, AI21, Azure OpenAI, Chutes, Claude, Cloudflare Workers AI, Cohere, CometAPI, DeepSeek, Electron Hub, Fireworks, Google AI Studio, Google Vertex AI, Groq, MiniMax, MistralAI, Moonshot (Kimi), NanoGPT, OpenAI, OpenRouter, Pollinations, SiliconFlow, xAI (Grok), and Z.AI (GLM).
 2. Text Completion APIs don't support function calls, but some locally-hosted backends like Ollama and TabbyAPI may run in Custom OpenAI-compatible mode under Chat Completion.
 3. The support for function calling must be explicitly allowed by the user first. This is done by enabling the "Enable function calling" option in the AI Response Configuration panel.
 4. There is no guarantee that an LLM will perform any function calls at all. Most of them require an explicit "activation" through the prompt (e.g., the user asking to "Roll a dice", "Get the weather", etc.).
 5. Not all prompts can trigger a tool call. Continuations, impersonation, background ('quiet') prompts are not allowed to trigger a tool call. They can still use past successful tool calls in their responses.
 6. Certain models may not support function calling, even if the API source does. Please refer to your API provider's documentation for details on which models support function calling.
+7. On OpenAI and Azure OpenAI, function calling is not available for GPT-6 Astra, GPT-6.1 Sol and GPT-6.1 Terra. GPT-6 Sol and GPT-6 Luna only support it with Reasoning Effort set to "Minimum".
 
 ## Tool calling recursion limit
 
@@ -14207,7 +14770,7 @@ unregisterFunctionTool('get_weather');
 ## Tips and tricks
 
 1. Successful tool calls are saved as part of the visible chat history and displayed in the chat UI, so you can inspect the actual parameters and results. If that is not desirable, set `stealth: true` when registering the tool.
-2. To stylize or hide tool call messages with custom CSS, target the `toolCall` class on `.mes` elements, e.g. `.mes.toolCall { display: none; }` or `.mes.toolCall { opacity: 0.5; }`.
+2. To stylize or hide tool call messages with custom CSS, target the `toolCall` class on `.mes` elements, e.g. `.mes.toolCall { display: none; }` or `.mes.toolCall { opacity: 0.5; }`. Tool calls made while swiping are shown inside the message instead, in the `.mes_swipe_tool_calls` element.
 3. Write clear, specific descriptions for your tools — the LLM uses these to decide when and how to call them. Include guidance on when the tool should be used.
 4. Keep the parameter schema simple and well-documented. Each property's `description` helps the LLM fill in the correct values.
 5. Tool calls have a recursion limit (default: 5 rounds). If the LLM keeps calling tools repeatedly, execution will stop after the limit is reached.
@@ -14752,6 +15315,12 @@ SillyTavern's default package only provides a barebones platform that can be ext
 
 **Callout:**
 
+**Working with AI Agents**
+
+Use coding agents for scripts, World Info, extensions and contributions, and keep your data safe while you do.
+
+**Callout:**
+
 **STscript**
 
 STscript is a powerful scripting language based on batched chat commands that can be approached without any prior coding knowledge.
@@ -14822,7 +15391,7 @@ A UI extension can add a named provider to the **Chat Completion Source** list. 
 
 This is the recommended route for a service with more than a handful of users: nobody has to copy an endpoint or work out which request parameter the service rejects.
 
-**Info Requirements:** The Custom provider API is version 1 and needs SillyTavern 1.20.0 or newer. Until that release is out, use the `staging` branch.
+**Info Requirements:** The Custom provider API is version 1 and needs SillyTavern 1.20.0 or newer.
 
 ### Start from the example
 
@@ -15125,7 +15694,7 @@ The request is sent by the SillyTavern server, so the service does not need to a
 
 For a service with its own API, a UI extension adds a provider to the TTS provider list. The extension talks to the API through SillyTavern's **keyed provider requests**, so it can use a key without ever seeing it.
 
-**Info Requirements:** Keyed provider requests are version 1 and need SillyTavern 1.20.0 or newer. Until that release is out, use the `staging` branch.
+**Info Requirements:** Keyed provider requests are version 1 and need SillyTavern 1.20.0 or newer.
 
 #### Start from the example
 
@@ -15423,7 +15992,7 @@ Now let's add a little bit of interactivity to the script. We will accept the in
 
 - `/popup (text)` — shows a blocking popup, supports lite HTML formatting, e.g: `/popup <font color=red>I'm red!</font>`.
 - `/setinput (text)` — replaces the contents of the user input bar with the provided text.
-- `/speak voice="name" (text)` — narrates the text using the selected TTS engine and the character name from the voice map, e.g. `/speak name="Donald Duck" Quack!`.
+- `/speak voice="name" (text)` — narrates the text using the selected TTS engine and the character name from the voice map, e.g. `/speak voice="Donald Duck" Quack!`.
 - `/buttons labels=["a","b"] (text)` — shows a blocking popup with the specified text and button labels. `labels` must be a JSON-serialized array of strings or a variable name containing such an array. Returns the clicked button label into the pipe or empty string if canceled. The text supports lite HTML formatting.
 - `/beep` — plays the message notification sound.
 
@@ -16075,7 +16644,14 @@ Scripts can add custom LLM prompt injections, making it essentially an equivalen
   - `before`: before main prompt.
   - `chat`: in-chat.
 - `depth` — sets an injection depth for the in-chat position. 0 means insertion after the last message, 1 - before the last message, etc. Default: 4.
+- `filter` — a closure that runs before each generation. The text is only injected if it returns `true`. Example: `filter={: /return {{getvar::combat}} :}`.
 - Unnamed argument is a text to be injected. An empty string will unset the previous value for the provided identifier.
+
+**Info Filters saved in a chat:**
+
+Injections are saved with the chat, including their filters. If you open a chat with a filter that you have not used in this chat before, SillyTavern asks once if it may run. Until you allow it, the injection is not applied. Filters that you set by running `/inject` yourself are allowed automatically.
+
+Imported chats keep their injections, but not the filters. Run `/inject` again to set them.
 
 ## Access chat messages
 
@@ -16187,15 +16763,30 @@ World Info (also known as Lorebook) is a highly utilitarian tool for dynamically
 | `groupOverride`    | Inclusion Group Prioritize | Boolean (1/0) |
 | `groupWeight`      | Inclusion Group Weight | Number (0-100) |
 | `useGroupScoring`  | Group Scoring     | Boolean (1/0)   |
-| `characterFilterExclude` | Character Filter Exclude Mode | List of strings |
-| `characterFilterNames` | Character Filter Names | List of strings |
-| `characterFilterTags` | Character Filter Tags | List of strings |
+| `characterFilter` | Filter to Characters, Tags, or Personas | JSON array (see below) |
+| `characterFilterExclude` | Deprecated, use `characterFilter` | Boolean (1/0) |
+| `characterFilterNames` | Deprecated, use `characterFilter` | List of strings |
+| `characterFilterTags` | Deprecated, use `characterFilter` | List of strings |
 | `matchCharacterDepthPrompt` | Match Character Depth Prompt | Boolean (1/0) |
 | `matchCharacterDescription` | Match Character Description | Boolean (1/0) |
 | `matchCharacterPersonality` | Match Character Personality | Boolean (1/0) |
 | `matchCreatorNotes` | Match Creator Notes | Boolean (1/0) |
 | `matchPersonaDescription` | Match Persona Description | Boolean (1/0) |
 | `matchScenario` | Match Scenario | Boolean (1/0) |
+
+**Character filter**
+
+`characterFilter` is a JSON array. Every item has three properties:
+
+- `type` — `character`, `tag`, or `persona`.
+- `name` — the character's file name without extension, the ID of the tag, or the avatar file name of the persona.
+- `state` — `oneOf`, `required`, or `excluded`. See Character Filter.
+
+```stscript
+/setentryfield file=chatLore uid=123 field=characterFilter [{"type": "character", "name": "Seraphina", "state": "required"}]
+```
+
+Setting the field replaces the whole filter. Items with an unknown `type` or `state` are dropped.
 
 **Logic values**
 
@@ -16507,7 +17098,12 @@ Arguments:
 - `user`     - bool   - auto execute on user message, e.g., `user=true`
 - `bot`      - bool   - auto execute on AI message, e.g., `bot=true`
 - `load`     - bool   - auto execute on chat load, e.g., `load=true`
-- `title`    - bool   - title / tooltip to be shown on button, e.g., `title="My Fancy Button"`
+- `new`        - bool   - auto execute on new chat, e.g., `new=true`
+- `group`      - bool   - auto execute on group member selection, e.g., `group=true`
+- `generation` - bool   - auto execute before message generation, e.g., `generation=true`
+- `icon`       - string - icon to show on the button, e.g., `icon=fa-pencil`
+- `showlabel`  - bool   - show the label even when an icon is assigned, e.g., `showlabel=true`
+- `title`    - string - title / tooltip to be shown on button, e.g., `title="My Fancy Button"`
 
 #### Delete Quick Reply
 
@@ -16519,6 +17115,7 @@ Arguments:
 
 Arguments:
 - `newlabel` - string - new text for the button, e.g. `newlabel=MyRenamedButton`
+- `id`       - int    - numeric ID of the Quick Reply, e.g., `id=42`
 - `label`    - string - text on the button, e.g., `label=MyButton`
 - `set`      - string - name of the QR set, e.g., `set=PresetName1`
 - `hidden`   - bool   - whether the button should be hidden, e.g., `hidden=true`
@@ -16526,24 +17123,26 @@ Arguments:
 - `user`     - bool   - auto execute on user message, e.g., `user=true`
 - `bot`      - bool   - auto execute on AI message, e.g., `bot=true`
 - `load`     - bool   - auto execute on chat load, e.g., `load=true`
-- `title`    - bool   - title / tooltip to be shown on button, e.g., `title="My Fancy Button"`
+- `new`        - bool   - auto execute on new chat, e.g., `new=true`
+- `group`      - bool   - auto execute on group member selection, e.g., `group=true`
+- `generation` - bool   - auto execute before message generation, e.g., `generation=true`
+- `icon`       - string - icon to show on the button, e.g., `icon=fa-pencil`
+- `showlabel`  - bool   - show the label even when an icon is assigned, e.g., `showlabel=true`
+- `title`    - string - title / tooltip to be shown on button, e.g., `title="My Fancy Button"`
 
 ####
 
-* `qr-get` - retrieves all of a Quick Reply's properties, example: `/qr-get set=myQrSet id=42`
+* `/qr-get` - retrieves all of a Quick Reply's properties, example: `/qr-get set=myQrSet id=42`
 
 #### Create or update QR preset
 
-* `/qr-presetupdate (arguments [label])` or `/qr-presetadd (arguments [label])`
+* `/qr-set-create (arguments [name])` (alias `/qr-presetadd`) creates a new set and overrides an existing one, example: `/qr-set-create MyNewPreset`
+* `/qr-set-update (arguments [name])` (alias `/qr-presetupdate`) updates an existing set
 
 Arguments:
-- `enabled` - bool - enable or disable the preset
 - `nosend`  - bool - disable send / insert in user input (invalid for slash commands)
 - `before`  - bool - place QR before user input
-- `slots`   - int  - number of slots
 - `inject`  - bool - inject user input automatically (if disabled use `{{input}}`)
-
-Create a new preset (overrides existing ones), example: `/qr-presetadd slots=3 MyNewPreset`
 
 #### Add QR context menu
 
@@ -16595,6 +17194,7 @@ Scripts can also interact with SillyTavern's UI: navigate through the chats or c
 7. `/bg (name)` — finds and sets a background using fuzzy names matching. Respect the chat background lock state.
 8. `/lockbg` — locks the background image for the current chat.
 9. `/unlockbg` — unlocks the background image for the current chat.
+10. `/custom-css (on|off|toggle)` — turns the Custom CSS on or off without deleting it. Returns `true` or `false`. Without an argument, it only returns the current state.
 
 ## More examples
 
